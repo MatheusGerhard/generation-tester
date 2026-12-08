@@ -61,9 +61,17 @@ public class GenerationService {
         String generatedCode =
                 response.choices().get(0).message().content();
 
-        int inputTokens = response.usage().prompt_tokens();
-        int outputTokens = response.usage().completion_tokens();
-        int totalTokens = response.usage().total_tokens();
+        LlamaUsage usage = response.usage();
+
+        int inputTokens = 0;
+        int outputTokens = 0;
+        int totalTokens = 0;
+
+        if (usage != null) {
+            inputTokens = usage.prompt_tokens();
+            outputTokens = usage.completion_tokens();
+            totalTokens = usage.total_tokens();
+        }
         long endTime = System.nanoTime();
         long generationTimeMs =
                 (endTime - startTime) / 1_000_000;
