@@ -4,13 +4,17 @@ import com.iagenerator.codejava.client.dto.LlamaResponse;
 import com.iagenerator.codejava.exception.LlamaUnavailableException;
 import org.springframework.web.client.RestClientException;
 
-import tools.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;
+
+import com.iagenerator.codejava.client.dto.LlamaModel;
+import com.iagenerator.codejava.client.dto.LlamaModelsResponse;
+
+
 
 @Component
 public class LlamaClient {
@@ -69,6 +73,31 @@ public class LlamaClient {
             throw new LlamaUnavailableException(
                     "Não foi possível obter uma resposta do Llama.cpp.",
                     exception
+            );
+        }
+    }
+
+    //Faz um GET para <url-llama>/v1/models que lista os modelos disponíveis e seus metadados
+    //Os metadados não estou usando por enquanto
+    //Só utilizo o id para identificar o modelo
+    public List<LlamaModel> listModels() {
+        try {
+            LlamaModelsResponse response = restClient
+                    .get()
+                    .uri("/v1/models")
+                    .retrieve()
+                    .body(LlamaModelsResponse.class);
+
+            if (response == null || response.data() == null) {
+                return List.of();
+            }
+
+            return response.data();
+
+        } catch (RestClientException e) {
+            throw new LlamaUnavailableException(
+                    "Não foi possível consultar os modelos disponíveis.",
+                    e
             );
         }
     }
