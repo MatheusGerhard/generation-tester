@@ -10,9 +10,13 @@ import java.util.List;
 public class ModelService {
 
     private final LlamaClient llamaClient;
+    private List<LlamaModel> cacheModelResponseList;
+    private long cacheTime;
 
     public ModelService(LlamaClient llamaClient) {
         this.llamaClient = llamaClient;
+        this.cacheModelResponseList = null;
+        this.cacheTime = System.currentTimeMillis() - 60000;
     }
 
     public boolean exists(String modelId) {
@@ -22,6 +26,19 @@ public class ModelService {
     }
 
     public List<LlamaModel> listModels() {
-        return llamaClient.listModels();
+        if (System.currentTimeMillis() - cacheTime < 60000) {
+            if (this.cacheModelResponseList == null) {
+                List<LlamaModel> resp = llamaClient.listModels();
+                this.cacheModelResponseList = resp;
+                this.cacheTime = System.currentTimeMillis();
+                return resp;
+            }else{
+                return this.cacheModelResponseList;
+            }
+        }
+        List<LlamaModel> resp = llamaClient.listModels();
+        this.cacheModelResponseList = resp;
+        this.cacheTime = System.currentTimeMillis();
+        return resp;
     }
 }
