@@ -21,20 +21,16 @@ public class LlamaClient {
 
     //Injeção de dependência de RestClient
     private final RestClient restClient;
-    private final String model;
 
     public LlamaClient(
             //Injeção de dependência
-            RestClient llamaRestClient,
-            //Valor pego do application.properties
-            @Value("${llama.model}") String model
+            RestClient llamaRestClient
     ) {
         this.restClient = llamaRestClient;
-        this.model = model;
     }
 
     //Monta a requisição seguindo os padrões da API do Llama.cpp
-    public LlamaResponse generate(String prompt, String language) {
+    public LlamaResponse generate(String prompt, String language, String model) {
 
         String systemPrompt = """
                 Você é um assistente especializado em programação.

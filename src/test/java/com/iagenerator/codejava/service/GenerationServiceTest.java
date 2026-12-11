@@ -8,6 +8,8 @@ import com.iagenerator.codejava.client.dto.LlamaResponse;
 import com.iagenerator.codejava.client.dto.LlamaUsage;
 import com.iagenerator.codejava.dto.GenerationRequest;
 import com.iagenerator.codejava.dto.GenerationResponse;
+import com.iagenerator.codejava.exception.ModelNotFoundException;
+import com.iagenerator.codejava.service.ModelService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,8 @@ class GenerationServiceTest {
 
     @Mock
     private LlamaClient llamaClient;
+    @Mock
+    private ModelService modelService;
 
     private GenerationService generationService;
 
@@ -32,17 +36,20 @@ class GenerationServiceTest {
     void setUp() {
         generationService = new GenerationService(
                 llamaClient,
-                8192
+                8192,
+                modelService
         );
     }
 
     @Test
     void shouldGenerateCodeSuccessfully() {
-
+        when(modelService.exists("Qwen"))
+                .thenReturn(true);
         // Arrange: prepara os dados do teste
         GenerationRequest request = new GenerationRequest(
                 "Crie uma classe Pessoa",
-                "Java"
+                "Java",
+                "Qwen"
         );
 
         LlamaResponse llamaResponse = new LlamaResponse(
@@ -60,7 +67,8 @@ class GenerationServiceTest {
 
         when(llamaClient.generate(
                 request.prompt(),
-                request.prog_language()
+                request.prog_language(),
+                request.model()
         )).thenReturn(llamaResponse);
 
         // Act: executa o método que queremos testar
@@ -84,16 +92,19 @@ class GenerationServiceTest {
 
         verify(llamaClient).generate(
                 request.prompt(),
-                request.prog_language()
+                request.prog_language(),
+                request.model()
         );
     }
 
     @Test
     void shouldHandleMissingUsage() {
-
+        when(modelService.exists("Qwen"))
+                .thenReturn(true);
         GenerationRequest request = new GenerationRequest(
                 "Crie uma classe Pessoa",
-                "Java"
+                "Java",
+                "Qwen"
         );
 
         LlamaResponse llamaResponse = new LlamaResponse(
@@ -111,7 +122,8 @@ class GenerationServiceTest {
 
         when(llamaClient.generate(
                 request.prompt(),
-                request.prog_language()
+                request.prog_language(),
+                request.model()
         )).thenReturn(llamaResponse);
 
         GenerationResponse response =
@@ -124,10 +136,12 @@ class GenerationServiceTest {
 
     @Test
     void shouldRejectInvalidResponse() {
-
+        when(modelService.exists("Qwen"))
+                .thenReturn(true);
         GenerationRequest request = new GenerationRequest(
                 "Crie uma classe Pessoa",
-                "Java"
+                "Java",
+                "Qwen"
         );
 
         LlamaResponse llamaResponse = new LlamaResponse(
@@ -137,12 +151,31 @@ class GenerationServiceTest {
 
         when(llamaClient.generate(
                 request.prompt(),
-                request.prog_language()
+                request.prog_language(),
+                request.model()
         )).thenReturn(llamaResponse);
 
         assertThrows(
                 IllegalStateException.class,
                 () -> generationService.generate(request)
         );
+    }
+    @Test
+    void shouldRejectUnavailableModel() {
+
+        when(modelService.exists("modelo-inexistente"))
+                .thenReturn(false);
+        GenerationRequest request = new GenerationRequest(
+                "Faça uma classe de livro",
+                "Java",
+                "modelo-inexistente"
+        );
+
+        assertThrows(
+                ModelNotFoundException.class,
+                () -> generationService.generate(request)
+        );
+
+        verify(llamaClient, never()).generate(request.prompt(), request.prog_language(), request.model());
     }
 }

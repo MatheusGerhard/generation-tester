@@ -15,6 +15,12 @@ public class ModelService {
         this.llamaClient = llamaClient;
     }
 
+    public boolean exists(String modelId) {
+        return listModels()
+                .stream()
+                .anyMatch(model -> model.id().equals(modelId));
+    }
+
     public List<LlamaModel> listModels() {
         return llamaClient.listModels();
     }

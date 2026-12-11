@@ -10,6 +10,8 @@ public record GenerationRequest(
         String prompt,
 
         @NotBlank(message = "A linguagem é obrigatória.")
-        String prog_language
+        String prog_language,
 
+        @NotBlank(message = "Você deve informar o modelo utilizado.")
+        String model
 ) {}

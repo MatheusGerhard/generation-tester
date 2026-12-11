@@ -27,7 +27,6 @@ class GenerationControllerTest {
 
     @Test
     void shouldReceiveRequestAndReturnGeneratedCode() throws Exception {
-
         // Arrange
         GenerationResponse response = new GenerationResponse(
                 "public class Pessoa {}",
@@ -46,7 +45,8 @@ class GenerationControllerTest {
         String requestJson = """
                 {
                     "prompt": "Crie uma classe Pessoa",
-                    "prog_language": "Java"
+                    "prog_language": "Java",
+                    "model": "Qwen"
                 }
                 """;
 
@@ -72,7 +72,8 @@ class GenerationControllerTest {
         String requestJson = """
                 {
                     "prompt": "",
-                    "prog_language": "Java"
+                    "prog_language": "Java",
+                    "model": "Qwen"
                 }
                 """;
 

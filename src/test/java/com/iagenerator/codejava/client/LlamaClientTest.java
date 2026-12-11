@@ -27,8 +27,7 @@ class LlamaClientTest {
         RestClient restClient = builder.build();
 
         LlamaClient llamaClient = new LlamaClient(
-                restClient,
-                "local-model"
+                restClient
         );
 
         String jsonResponse = """
@@ -62,7 +61,8 @@ class LlamaClientTest {
         // Act: chama o cliente
         LlamaResponse response = llamaClient.generate(
                 "Crie uma classe Pessoa",
-                "Java"
+                "Java",
+                "Qwen"
         );
 
         // Assert: verifica a resposta recebida
