@@ -25,7 +25,7 @@ public class ModelService {
                 .anyMatch(model -> model.id().equals(modelId));
     }
 
-    public List<LlamaModel> listModels() {
+    public synchronized List<LlamaModel> listModels() {
         if (System.currentTimeMillis() - cacheTime < 60000) {
             if (this.cacheModelResponseList == null) {
                 List<LlamaModel> resp = llamaClient.listModels();
